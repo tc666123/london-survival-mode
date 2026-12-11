@@ -1,0 +1,15 @@
+{
+  "version": "0.8.9.8",
+  "date": "2026-12-09",
+  "base": "9c0dc159dc34bcd818d97e2987c4a963774f24ea",
+  "changes": [
+    "arc-light-sword-trail-organic",
+    "blade-ribbon-catmull-rom",
+    "archangel-title-wing-symmetry",
+    "area-bgm-strand-westminster-thames-nocturne-interior-skyward",
+    "title-vs-ingame-bgm-split",
+    "cape-chain-lag-and-flutter",
+    "venue-specific-interiors",
+    "npc-small-talk-interactions"
+  ]
+}
