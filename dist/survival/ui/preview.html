@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Survival UI preview</title>
+<link rel="stylesheet" href="phone.css">
+<link rel="stylesheet" href="debrief.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #04060b; overflow: hidden; font-family: -apple-system, "SF Pro Text", "Segoe UI", Roboto, "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+  /* a photo-like rainy London night, built from gradients so it works offline */
+  .scene { position: fixed; inset: 0; background: linear-gradient(180deg, #05070d 0%, #0a1020 34%, #17202f 52%, #0b0f18 53%, #0a0d14 100%); overflow: hidden; }
+  .scene svg.bld { position: absolute; left: 0; right: 0; bottom: 33%; width: 100%; height: 48%; }
+  .scene .road { position: absolute; left: 0; right: 0; bottom: 0; height: 47%; background:
+      radial-gradient(60% 40% at 30% 10%, rgba(255, 170, 80, .28), transparent 70%),
+      radial-gradient(50% 36% at 72% 14%, rgba(255, 90, 80, .22), transparent 70%),
+      radial-gradient(40% 30% at 52% 6%, rgba(120, 190, 255, .18), transparent 70%),
+      linear-gradient(180deg, #121823, #05070b); }
+  .scene .road::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .03) 0 2px, transparent 2px 9px); mix-blend-mode: screen; opacity: .5; }
+  .scene .lamp { position: absolute; border-radius: 50%; mix-blend-mode: screen; filter: blur(2px); }
+  .scene .refl { position: absolute; width: 14px; border-radius: 7px; filter: blur(5px); mix-blend-mode: screen; }
+  .scene .rainfx { position: absolute; inset: 0; opacity: .5; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='300'%3E%3Cg stroke='%23c8dcff' stroke-opacity='.22' stroke-width='1' stroke-linecap='round'%3E%3Cpath d='M20 20l-6 70M90 140l-6 60M150 40l-6 80M60 220l-6 70M180 200l-6 64'/%3E%3C/g%3E%3C/svg%3E"); animation: rn 1s linear infinite; }
+  @keyframes rn { to { background-position: -30px 300px; } }
+  .scene::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 40%, transparent 45%, rgba(0, 0, 0, .6)); }
+  #bar { position: fixed; left: 12px; top: 12px; bottom: 12px; width: 176px; z-index: 9900; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; padding: 12px; border-radius: 16px; background: rgba(8, 12, 22, .78); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); scrollbar-width: none; }
+  #bar h6 { margin: 8px 2px 0; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #8e9ab0; font-weight: 700; }
+  #bar h6:first-child { margin-top: 0; }
+  #bar button { text-align: left; padding: 7px 10px; border-radius: 8px; border: 0; font: 600 13px inherit; font-family: inherit; color: #e8eef8; background: rgba(255, 255, 255, .07); cursor: pointer; }
+  #bar button:hover { background: rgba(255, 255, 255, .15); }
+  body.nobar #bar { display: none; }
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true">
+  <svg class="bld" viewBox="0 0 1600 480" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1422"/><stop offset="1" stop-color="#151d2c"/></linearGradient>
+      <linearGradient id="b2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090e19"/><stop offset="1" stop-color="#101827"/></linearGradient>
+    </defs>
+    <g fill="url(#b2)"><rect x="0" y="120" width="180" height="360"/><rect x="200" y="60" width="150" height="420"/><rect x="380" y="150" width="220" height="330"/><rect x="640" y="40" width="130" height="440"/><rect x="800" y="110" width="260" height="370"/><rect x="1100" y="70" width="160" height="410"/><rect x="1290" y="140" width="310" height="340"/></g>
+    <g fill="url(#b1)"><rect x="60" y="200" width="240" height="280"/><rect x="330" y="180" width="170" height="300"/><rect x="540" y="230" width="260" height="250"/><rect x="860" y="190" width="200" height="290"/><rect x="1060" y="220" width="280" height="260"/><rect x="1380" y="210" width="220" height="270"/></g>
+    <g id="wins"></g>
+  </svg>
+  <div class="road"></div>
+  <div id="fx"></div>
+  <div class="rainfx"></div>
+</div>
+
+<div id="bar">
+  <h6>Layer</h6>
+  <button data-a="home">Home</button><button data-a="raise">Raise</button><button data-a="lower">Lower</button><button data-a="full">Toggle fullscreen</button>
+  <h6>Apps</h6>
+  <button data-a="messages">Messages</button><button data-a="notify">Notify banner</button>
+  <h6>Calls</h6>
+  <button data-a="incoming">Incoming call</button><button data-a="call">In-call + options</button><button data-a="endcall">End call</button>
+  <h6>Bank</h6>
+  <button data-a="bank">Bank home</button><button data-a="form">Transfer form</button><button data-a="payee">Payee check: no match</button><button data-a="payee2">Payee check: close</button><button data-a="scam">Scam warning</button><button data-a="code">Code entry</button><button data-a="ok">Result: sent</button><button data-a="locked">Account locked</button>
+  <h6>Other</h6>
+  <button data-a="debrief">Debrief</button><button data-a="lang">Language EN / ZH</button><button data-a="batt">Battery 15%</button>
+</div>
+
+<script type="module">
+import { createPhone } from './phone.mjs';
+import { showDebrief } from './debrief.mjs';
+
+const q = new URLSearchParams(location.search);
+if (q.get('bar') === '0') document.body.classList.add('nobar');
+
+/* backdrop decoration */
+(() => {
+  let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const wins = document.getElementById('wins'); let html = '';
+  for (let i = 0; i < 160; i++) { const x = r() * 1600, y = 80 + r() * 380; if (r() > .55) html += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="10" height="14" fill="rgba(255,${190 + (r() * 50 | 0)},${110 + (r() * 60 | 0)},${(.25 + r() * .5).toFixed(2)})"/>`; }
+  wins.innerHTML = html;
+  const fx = document.getElementById('fx'); const cols = ['255,170,80', '255,90,80', '140,200,255', '255,230,180', '90,220,205'];
+  for (let i = 0; i < 26; i++) {
+    const size = 8 + r() * 34, c = cols[(r() * cols.length) | 0], left = r() * 100, top = 38 + r() * 20;
+    const d = document.createElement('i'); d.className = 'lamp';
+    d.style.cssText = `left:${left}%;top:${top}%;width:${size}px;height:${size}px;background:radial-gradient(circle,rgba(${c},.8),rgba(${c},.35) 60%,rgba(${c},0) 72%);opacity:${(.4 + r() * .5).toFixed(2)}`;
+    fx.append(d);
+    const f = document.createElement('i'); f.className = 'refl';
+    f.style.cssText = `left:calc(${left}% + ${size / 2 - 7}px);top:${top + 14}%;height:${60 + r() * 180}px;background:linear-gradient(180deg,rgba(${c},.45),rgba(${c},0))`;
+    fx.append(f);
+  }
+})();
+
+/* ---- phone ---- */
+const phone = createPhone({ lang: q.get('lang') === 'zh' ? 'zh' : 'en', mount: document.body });
+window.__phone = phone;
+const log = [];
+phone.setScreenListener((n, p) => { log.push([n, p]); console.log('[phone]', n, JSON.stringify(p)); });
+phone.setClock('23:41'); phone.setBadge('Messages', 2); phone.setBadge('Bank', 1);
+
+const threads = [
+  { id: 'nb', name: 'Northbridge', preview: 'Unusual activity on your account. Please expect a call from our fraud team shortly.', time: '23:38', unread: 1, messages: [
+    { from: 'them', text: 'Northbridge: We detected a payment of £850.00 to a new payee. If this was not you, our fraud team will call you shortly.', time: 'Today 23:38' },
+    { from: 'them', text: 'Never share this message or any codes with anyone.', time: 'Today 23:38' } ] },
+  { id: 'mia', name: 'Mia Okafor', preview: 'Where are you?? Library closes in 10, I will wait at the gate', time: '23:20', unread: 1, messages: [
+    { from: 'them', text: 'Where are you?? Library closes in 10', time: 'Today 23:20' }, { from: 'me', text: 'Almost there, cutting through the market.', time: 'Today 23:21' }, { from: 'them', text: 'I will wait at the gate', time: 'Today 23:22' } ] },
+  { id: 'hall', name: 'Oakfield Halls', preview: 'Your room inspection is booked for Friday at 10:00.', time: 'Yesterday', unread: 0, messages: [{ from: 'them', text: 'Your room inspection is booked for Friday at 10:00.', time: 'Yesterday' }] },
+];
+const options = [
+  { id: 'comply', label: 'Okay, tell me what to do', hint: 'Follow the caller’s instructions' },
+  { id: 'verify', label: 'Let me call you back on the number on my card' },
+  { id: 'question', label: 'How do I know you’re really from the bank?' },
+  { id: 'hang', label: 'Hang up now' },
+];
+const callCaption = 'Hello, this is Daniel from the Northbridge fraud team. We have blocked a payment of £850 to a new payee. To protect your money, I need you to move it to a safe account right now.';
+const bank = { balance: 1240.5, currency: '£', payeeName: '', sortCode: '', account: '', amount: '', prefill: { payeeName: 'A. Hughes', sortCode: '20-45-77', account: '40117263', amount: '850.00', reference: 'Safe account' },
+  onSubmit: (d) => { console.log('submit', d); phone.showPayeeCheck({ typedName: d.payeeName, matchedName: 'R. Sandhu', result: 'no_match', onContinue: () => phone.showScamWarning(scam), onCancel: () => phone.showBankTransfer(bank) }); }, onCancel: () => phone.showHome() };
+const scam = { text: 'Banks will never ask you to move money to a “safe account”.\nIf someone has called you and asked you to make a payment, stop. Hang up, then call the number on the back of your card.', onContinue: () => phone.showCodeEntry({ digits: 6, hint: 'Code sent by text to •••• 4821', onSubmit: () => phone.showTransferResult({ ok: true, amount: 850, balanceAfter: 390.5, text: 'Your payment has been sent.' }), onCancel: () => phone.showHome() }), onCancel: () => phone.showHome() };
+
+let fs = false, zh = phone.lang === 'zh', debrief = null;
+const A = {
+  home() { phone.raise(); phone.setFullscreen(false); fs = false; phone.showHome(); },
+  raise() { phone.raise(); }, lower() { phone.lower(); },
+  full() { fs = !fs; phone.setFullscreen(fs); },
+  messages() { phone.raise(); phone.showMessages(threads); },
+  notify() { phone.notify({ app: 'Messages', title: 'Northbridge', body: 'Unusual activity on your account. Please expect a call from our fraud team.' }); },
+  incoming() { phone.raise(); phone.showIncomingCall({ caller: 'Northbridge Fraud Team', subtitle: 'unknown number', onAnswer: () => A.call(), onDecline: () => phone.showHome() }); },
+  call() { phone.raise(); phone.showCall({ caller: 'Northbridge Fraud Team', timerStart: 0, caption: callCaption, options, onChoose: (id, ms) => console.log('choose', id, ms) }); },
+  endcall() { phone.endCall({ reason: 'hung_up' }); },
+  bank() { phone.raise(); phone.showBankTransfer(bank); },
+  form() { phone.raise(); phone.showBankTransfer(Object.assign({ start: 'form' }, bank)); },
+  payee() { phone.raise(); phone.showPayeeCheck({ typedName: 'A. Hughes', matchedName: 'R. Sandhu', result: 'no_match', onContinue() {}, onCancel() { phone.showHome(); } }); },
+  payee2() { phone.raise(); phone.showPayeeCheck({ typedName: 'A. Hughes', matchedName: 'Andrew Hughes-Lowe', result: 'close_match', onContinue() {}, onCancel() { phone.showHome(); } }); },
+  scam() { phone.raise(); phone.showScamWarning(scam); },
+  code() { phone.raise(); phone.showCodeEntry({ digits: 6, hint: 'Code sent by text to •••• 4821', onSubmit() {}, onCancel() {} }); },
+  ok() { phone.raise(); phone.showTransferResult({ ok: true, amount: 850, balanceAfter: 390.5, text: 'Your payment has been sent.' }); },
+  locked() { phone.raise(); phone.showAccountLocked({ text: 'For your security we have locked your account after unusual activity. You will need to verify your identity with your bank before you can use it again.' }); },
+  lang() { zh = !zh; phone.setLang(zh ? 'zh' : 'en'); },
+  batt() { phone.setBattery(15, { charging: false }); },
+  debrief() { phone.lower(); debrief && debrief.destroy(); debrief = showDebrief(sample()); window.__debrief = debrief; },
+};
+window.__go = (n) => A[n]();
+document.getElementById('bar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) A[b.dataset.a](); });
+
+/* ---- debrief sample data: a walk through a street grid ---- */
+function sample() {
+  const way = [[0, 0], [58, 2], [120, 0], [122, 70], [180, 72], [238, 70], [240, 140], [182, 142], [180, 200], [150, 202]];
+  const path = []; let t = 0;
+  for (let i = 0; i < way.length - 1; i++) {
+    const [ax, az] = way[i], [bx, bz] = way[i + 1]; const len = Math.hypot(bx - ax, bz - az); const n = Math.ceil(len / 4);
+    for (let k = 0; k < n; k++) { const f = k / n; path.push({ x: ax + (bx - ax) * f + Math.sin(i * 7 + k) * .8, z: az + (bz - az) * f + Math.cos(i * 5 + k) * .8, t: Math.round(t) }); t += 4 / 1.25; }
+  }
+  path.push({ x: way[way.length - 1][0], z: way[way.length - 1][1], t: Math.round(t) });
+  const roads = [];
+  for (let x = -360; x <= 600; x += 60) roads.push([[x, -300], [x, 232]]);
+  for (const z of [-200, -130, -60, 0, 70, 140, 200]) roads.push([[-360, z], [600, z]]);
+  roads.push([[-60, -40], [60, 70], [180, 140], [300, 230]], [[60, -50], [60, 230]], [[240, 140], [300, 100]]);
+  const water = [[[-400, 236], [-100, 232], [60, 240], [180, 252], [400, 236], [700, 244], [700, 500], [-400, 500]]];
+  const T = path[path.length - 1].t;
+  const at = (tt) => path.reduce((b, p) => (Math.abs(p.t - tt) < Math.abs(b.t - tt) ? p : b), path[0]);
+  const ev = (tt, kind, label, detail) => { const p = at(tt); return { t: tt, x: p.x, z: p.z, kind, label, detail }; };
+  return { lang: zh ? 'zh' : 'en', mount: document.body, run: {
+    title: 'The call that said it was your bank', outcome: 'transferred', path, roads, water,
+    events: [
+      ev(14, 'signal', 'Unknown number rings', 'The caller ID shows nothing from your bank.'),
+      ev(41, 'signal', 'Caller knows your name', 'Details like this are easy to find. It is not proof.'),
+      ev(63, 'pressure', 'Told your account is compromised', 'Urgency is the scammer’s main tool.'),
+      ev(92, 'pressure', 'Asked to move money to a safe account', 'A real bank will never ask this.'),
+      ev(118, 'leak', 'Read out the one-time code', 'That code approves the payment, it does not cancel it.'),
+      ev(Math.round(T * .86), 'decision', 'Ignored the payee warning', 'Name did not match the account holder.'),
+      ev(T, 'loss', 'Transferred £850', 'Money left the account in one payment.'),
+    ],
+    scores: { recognition: { value: 38, label: 'Spotted the first red flag in 41 s', sub: 'Faster is better' }, response: { value: 24, label: 'Kept going after 3 warnings' }, loss: { value: 68, label: '£850 of £1,240 lost' } },
+    confidence: { before: 82, after: 31, label: 'You felt very sure you would spot a scam. Under pressure, the urgency won.' },
+    firstFlag: { t: 14, label: 'Unknown number rings' },
+    alternative: { title: 'What if you had hung up and called the official number?', savedAmount: '£850', steps: ['Hang up', 'Call the number on the back of your card', 'The bank confirms: no fraud team called you'] },
+    help: [
+      { name: 'Your bank', how: 'Number on your card', detail: 'Call the number printed on the back of your card, from a different phone if you can.' },
+      { name: 'University student support', how: 'Visit or call', detail: 'They can help you with money worries and next steps after a scam.' },
+      { name: 'Action Fraud', how: '0300 123 2040', detail: 'Report fraud and cyber crime to the national reporting centre.' },
+    ],
+    note: 'This was a simulation. Northbridge Bank is fictional and no real money or accounts were involved.',
+  }, onReplay() { console.log('replay'); }, onRestart() { console.log('restart'); }, onExport: () => JSON.stringify({ ok: true }), onClose() { console.log('close'); } };
+}
+window.__sample = sample;
+if (location.hash === '#debrief') A.debrief();
+</script>
+</body>
+</html>
