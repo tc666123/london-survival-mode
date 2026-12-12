@@ -13,3 +13,8 @@ Product spec: `docs/PRD-london-survival-mode.md` (final PRD, 2026-12-11). Applic
 
 ## Status
 See `docs/PROGRESS.md` (kept current by whoever is working).
+
+## Status 2026-12-12 night
+Playable prototype pushed (`dist/survival/*`). Flow verified headless: title → walk → gate red → call → bank form → payee warning → scam warning → code → result → debrief with real map roads. Untested: audio (ringtone/TTS), the "verify/hang up" branches' debrief visuals, mobile touch controls, real-GPU performance.
+Next ideas: polish visuals (puddle reflections, station interior), Quiet condition check, verify branch debrief, README with product link, fix PRD "45% NCA" → ONS ≈46%.
+Pages: repo Settings → Pages → Source = GitHub Actions, then run workflow "Publish game". Recording: see docs/DEMO-SCRIPT.md.
