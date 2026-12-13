@@ -1,5 +1,5 @@
 /* London Survival Mode — presentation layer. Hides the inherited GTA/royal HUD and draws the survival HUD + title. */
-html.sv body>*:not(#app):not(#sv-title):not(#sv-boot):not(#sv-hud):not(#sv-phone):not(#sv-lens):not(#sv-fade):not(#sv-debrief-mount):not(#sv-captions):not(.sv-keep):not(script):not(style):not(link):not(canvas):not(.svd-root):not([data-svp-root]){display:none!important}
+html.sv body>*:not(#app):not(#sv-title):not(#sv-guide):not(#sv-pill):not(#sv-boot):not(#sv-hud):not(#sv-phone):not(#sv-lens):not(#sv-fade):not(#sv-debrief-mount):not(#sv-captions):not(.sv-keep):not(script):not(style):not(link):not(canvas):not(.svd-root):not([data-svp-root]){display:none!important}
 html.sv #ui,html.sv #toast{display:none!important}
 html.sv,html.sv body{background:#05080d}
 :root{--sv-ink:#04070c;--sv-glass:rgba(10,16,26,.58);--sv-line:rgba(190,215,240,.16);--sv-text:#eaf1f8;--sv-dim:#93a3b6;--sv-amber:#ffb454;--sv-teal:#4fd1c5;--sv-red:#ff5d6c;
@@ -72,3 +72,15 @@ html.sv,html.sv body{background:#05080d}
 }
 /* the engine's edition.css hides every body child except #loading while loading: keep our title visible */
 html body:has(#loading)>#sv-title#sv-title#sv-title,html body:has(#loading)>#sv-boot#sv-boot#sv-boot{visibility:visible!important}
+
+#sv-guide{position:fixed;inset:0;z-index:8500;display:grid;place-items:center;background:rgba(2,5,10,.55);backdrop-filter:blur(3px);transition:opacity .5s;pointer-events:none}
+#sv-guide.hide{opacity:0;pointer-events:none}
+#sv-guide .g{max-width:min(460px,90vw);padding:26px 30px;border-radius:18px;background:rgba(10,16,26,.88);border:1px solid rgba(255,255,255,.14);color:#e8eef5;font-family:var(--sv-font);text-align:center}
+#sv-guide small{display:block;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#7f93a8;margin-bottom:14px}
+#sv-guide ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px;text-align:left}
+#sv-guide li{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:10px;font-size:15px}
+#sv-guide kbd{font:600 12px var(--sv-font);border:1px solid rgba(255,255,255,.3);border-bottom-width:2px;border-radius:6px;padding:3px 9px;text-align:center;background:rgba(255,255,255,.08)}
+#sv-guide b{display:block;font-size:17px;color:#5fd4c4;margin-bottom:6px}
+#sv-guide em{display:block;font-size:12px;color:#8fa3b8;font-style:normal;line-height:1.5}
+#sv-pill{position:fixed;z-index:8000;left:50%;top:18%;transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:rgba(10,16,26,.8);border:1px solid rgba(95,212,196,.5);color:#cfeee9;font:13px var(--sv-font);opacity:0;transition:opacity .3s;pointer-events:none}
+#sv-pill.on{opacity:1}

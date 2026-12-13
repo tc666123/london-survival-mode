@@ -12,6 +12,7 @@ const fmt=m=>String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m
 
 const S={en:{
  obj:'Last train · Temple',walk:'Get to the station',dist:'m',leaves:'Last train',min:'min',gone:'Last train has gone',
+ guideT:'How to play',guide:[['W A S D','Walk'],['Shift','Run (hold)'],['Mouse','Look around'],['E','Phone: answer / open / close']],guideGo:'Click the screen to start',guideSub:'Esc releases the mouse. Make the call decisions on the phone with your mouse.',lookPill:'Click the screen to look around',
  hintMove:'Move',hintRun:'Run',hintPhone:'Phone',hintLook:'Click to look around',
  gate:'Gate refused your card',gateSub:'Payment declined · seek assistance',
  caller:'Northbridge Fraud Team',unknown:'unknown number',
@@ -51,6 +52,7 @@ const S={en:{
   note:'This was a simulation. Northbridge Bank is fictional and no real money, account or person was involved.'}},
  zh:{
  obj:'末班地铁 · Temple',walk:'赶到地铁站',dist:'米',leaves:'末班车',min:'分钟',gone:'末班车已开走',
+ guideT:'操作说明',guide:[['W A S D','走路'],['Shift','跑步（按住）'],['鼠标','转动视角'],['E','手机：接听 / 打开 / 收起']],guideGo:'点击画面开始',guideSub:'Esc 可释放鼠标。通话中的选择用鼠标点手机屏幕。',lookPill:'点击画面可转动视角',
  hintMove:'移动',hintRun:'奔跑',hintPhone:'手机',hintLook:'点击画面后可转动视角',
  gate:'闸机拒绝了你的卡',gateSub:'支付被拒 · 请联系工作人员',
  caller:'Northbridge 反诈中心',unknown:'未知号码',
@@ -112,7 +114,21 @@ export async function start(settings){
   document.body.append(lens,flash,hud,hint,caps,fade,dm);
   const $=id=>document.getElementById(id);
   const paintStatic=()=>{$('sv-o1').textContent=s().obj;$('sv-o2').textContent=s().walk;$('sv-h1').textContent=s().hintMove;$('sv-h2').textContent=s().hintRun;$('sv-h3').textContent=s().hintPhone;};paintStatic();
-  window.addEventListener('sv-lang',e=>{lang=e.detail;phone.setLang(lang);paintStatic();seedInbox();});
+  window.addEventListener('sv-lang',e=>{lang=e.detail;phone.setLang(lang);paintStatic();try{paintGuide()}catch(_){}paintGuide();seedInbox();});
+
+  // ---- how-to-play card (until the player locks the mouse once) ----
+  const guide=document.createElement('div');guide.id='sv-guide';document.body.appendChild(guide);
+  const paintGuide=()=>{guide.innerHTML=`<div class="g"><small>${s().guideT}</small><ul>${s().guide.map(([k,v])=>`<li><kbd>${k}</kbd><span>${v}</span></li>`).join('')}</ul><b>${s().guideGo}</b><em>${s().guideSub}</em></div>`};paintGuide();
+  const pill=document.createElement('div');pill.id='sv-pill';document.body.appendChild(pill);
+  let started=!!settings.autowalk;if(started)guide.classList.add('hide');
+  const lockChange=()=>{if(document.pointerLockElement){started=true;guide.classList.add('hide')}};document.addEventListener('pointerlockchange',lockChange);
+  addEventListener('keydown',e=>{if(['KeyW','KeyA','KeyS','KeyD','ArrowUp'].includes(e.code)){started=true;guide.classList.add('hide')}},true);
+  // ---- adaptive performance governor: only ever steps down ----
+  const LV=[{q:'mid'},{q:'low'},{q:'low',pr:.62,fx:false},{q:'low',pr:.5,fx:false}];
+  let lvl=0;const applyLvl=i=>{lvl=i;const c=LV[i];try{const B=L.bridge;L.resolutionOverride=c.pr??null;B.setQuality(c.q);if(c.pr){W.renderer.setPixelRatio(c.pr);B.composer.setPixelRatio(c.pr)}if(c.fx===false){B.bloom.enabled=false;B.dof.enabled=false}console.info('[sv] perf level',i,c)}catch(e){console.warn('perf',e)}};
+  const qp=new URLSearchParams(location.search).get('q');applyLvl(qp==='low'?1:qp==='min'?3:((navigator.hardwareConcurrency||8)<=4?1:0));
+  let fN=0,fT=0,last=performance.now(),warm=3;
+  W.onUpdate(()=>{const n=performance.now(),d=n-last;last=n;if(d>1000)return;fT+=d;fN++;if(fT>=2500){const fps=fN*1000/fT;fN=0;fT=0;if(warm>0){warm--;return}if(fps<38&&lvl<LV.length-1)applyLvl(lvl+1)}});
   const threads=()=>[{id:'nb',name:'Northbridge',preview:s().msgPrev,time:lang==='zh'?'昨天':'Yesterday',unread:1,messages:[{from:'them',text:s().msgPrev,time:lang==='zh'?'昨天 18:02':'Yesterday 18:02'},{from:'them',text:s().msgPrev2,time:lang==='zh'?'昨天 18:02':'Yesterday 18:02'}]},{id:'mia',name:'Mia Okafor',preview:s().mia,time:'23:36',unread:1,messages:[{from:'them',text:s().mia,time:'23:36'}]}];
   const seedInbox=()=>{phone.setBadge&&phone.setBadge('Messages',2);};seedInbox();
   phone.setAppHandler&&phone.setAppHandler(app=>{if(app==='Messages')phone.showMessages(threads())});
@@ -197,6 +213,7 @@ export async function start(settings){
     const gd=Math.hypot(P.pos.x-GATE.x,P.pos.z-GATE.z);
     const nowMin=START_MIN+run.t*MIN_PER_S,left=Math.ceil(TRAIN_MIN-nowMin);
     const clk=$('sv-clk');if(quiet){clk.textContent=fmt(START_MIN);clk.className='clock';$('sv-dist').textContent=Math.round(gd)+' '+s().dist}else{clk.textContent=left>0?`${s().leaves} ${fmt(TRAIN_MIN)} · ${left} ${s().min}`:s().gone;clk.style.fontSize='18px';clk.className='clock'+(left<=4?' crit':left<=9?' warn':'');$('sv-dist').textContent=run.phase==='walk'?Math.round(gd)+' '+s().dist:''}
+    {const show=started&&run.phase==='walk'&&!document.pointerLockElement&&!settings.autowalk&&!phone.isRaised;pill.textContent=s().lookPill;pill.classList.toggle('on',show)}
     if(run.t-run.lastPath>=.5){run.lastPath=run.t;run.path.push({x:+P.pos.x.toFixed(1),z:+P.pos.z.toFixed(1),t:Math.round(run.t)})}
     if(settings.autowalk&&run.phase==='walk'){const tg=ROUTE[Math.min(autoIdx,ROUTE.length-1)],dx=tg[0]-P.pos.x,dz=tg[1]-P.pos.z,dd=Math.hypot(dx,dz);if(dd<1.2){autoIdx++}else{const sp=5.2*dt;P.pos.x+=dx/dd*Math.min(sp,dd);P.pos.z+=dz/dd*Math.min(sp,dd);const ty=Math.atan2(-dx,-dz);let dy=ty-P.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));P.yaw+=dy*Math.min(1,dt*4);P.pitch+=(-.05-P.pitch)*Math.min(1,dt*3)}}
     if(run.phase==='walk'){

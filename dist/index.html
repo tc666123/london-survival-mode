@@ -204,8 +204,8 @@ const original=fetch.bind(window);window.fetch=async function(input,options){let
 window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT')fail('脚本下载失败，请检查网络后重试');else if(e.message)fail(e.message)},true);window.addEventListener('unhandledrejection',e=>fail(String(e.reason?.message||e.reason)));window.addEventListener('gta-boot-error',e=>fail(e.detail));const timer=setInterval(()=>{if(!get()){clearInterval(timer);return}update();if(active&&Date.now()-last>25000){document.getElementById('boot-transfer').textContent='网络响应较慢 · 已下载 '+(bytes/1048576).toFixed(1)+' MB';if(Date.now()-last>65000)fail('资源下载停滞，可重新连接；不会清除存档')}},1200);update();})();
 </script>
 <script type="module" src="living/cinematic-loading.mjs?v=0894"></script>
-<link rel="stylesheet" href="survival/survival.css?v=3">
-<script type="module" src="survival/boot.mjs?v=1"></script>
+<link rel="stylesheet" href="survival/survival.css?v=4">
+<script type="module" src="survival/boot.mjs?v=2"></script>
 <div id="app"></div>
 <div id="ui">
   <div class="panel" id="topbar">

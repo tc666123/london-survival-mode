@@ -63,6 +63,6 @@ window.addEventListener('sv-world-ready',()=>{ready=true;fill.style.width='100%'
 $('#sv-form').addEventListener('submit',async e=>{e.preventDefault();
  const settings={lang,who:state.who,cond:state.cond,confidence:+$('#sv-conf').value,demo:QS.has('demo'),autowalk:QS.has('autowalk')||QS.has('demo')};
  window.SV_SETTINGS=settings;el.classList.add('out');clearInterval(tick);
- try{const m=await import('./survival.mjs?v=1');await m.start(settings);}catch(err){console.error(err);}
+ try{const m=await import('./survival.mjs?v=2');await m.start(settings);}catch(err){console.error(err);}
  setTimeout(()=>{cancelAnimationFrame(raf);el.remove()},1200);});
 }
