@@ -183,6 +183,12 @@
 <link rel="stylesheet" href="living/royal-hud.css?v=1">
 </head>
 <body>
+<div id="sv-boot" style="position:fixed;inset:0;z-index:99980;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at 50% 70%,#0e1a26 0%,#05070b 70%);color:#e8eef5;font-family:Georgia,'Times New Roman',serif;text-align:center">
+<div style="font:600 11px/1 system-ui,sans-serif;letter-spacing:.32em;color:#7f93a8;text-transform:uppercase">Imperial IdeaForge · prototype</div>
+<div style="font-size:clamp(40px,7vw,84px);line-height:1;letter-spacing:.01em">London<br><i style="color:#5fd4c4">Survival Mode</i></div>
+<div style="width:min(320px,60vw);height:2px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden"><div id="sv-boot-fill" style="width:6%;height:100%;background:#5fd4c4;transition:width .4s"></div></div>
+<div style="font:13px system-ui,sans-serif;color:#8fa3b8">Loading London · 正在加载伦敦…</div></div>
+<script>(function(){if(/[?&]classic\b/.test(location.search))return;var b=document.getElementById('sv-boot');b.style.display='flex';var t=setInterval(function(){if(document.getElementById('sv-title')){b.remove();clearInterval(t);return}var l=document.getElementById('loadbar');if(l&&l.style.width)document.getElementById('sv-boot-fill').style.width=l.style.width},200)})()</script>
 <section id="loading" aria-label="游戏主界面">
  <div class="edition-art" aria-hidden="true"></div>
  <header><span>GTA LONDON</span><span>伦敦 · 斯特兰德</span></header>
@@ -198,7 +204,7 @@ const original=fetch.bind(window);window.fetch=async function(input,options){let
 window.addEventListener('error',e=>{if(e.target?.tagName==='SCRIPT')fail('脚本下载失败，请检查网络后重试');else if(e.message)fail(e.message)},true);window.addEventListener('unhandledrejection',e=>fail(String(e.reason?.message||e.reason)));window.addEventListener('gta-boot-error',e=>fail(e.detail));const timer=setInterval(()=>{if(!get()){clearInterval(timer);return}update();if(active&&Date.now()-last>25000){document.getElementById('boot-transfer').textContent='网络响应较慢 · 已下载 '+(bytes/1048576).toFixed(1)+' MB';if(Date.now()-last>65000)fail('资源下载停滞，可重新连接；不会清除存档')}},1200);update();})();
 </script>
 <script type="module" src="living/cinematic-loading.mjs?v=0894"></script>
-<link rel="stylesheet" href="survival/survival.css?v=1">
+<link rel="stylesheet" href="survival/survival.css?v=3">
 <script type="module" src="survival/boot.mjs?v=1"></script>
 <div id="app"></div>
 <div id="ui">

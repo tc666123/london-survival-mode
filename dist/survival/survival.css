@@ -1,5 +1,5 @@
 /* London Survival Mode — presentation layer. Hides the inherited GTA/royal HUD and draws the survival HUD + title. */
-html.sv body>*:not(#app):not(#sv-title):not(#sv-hud):not(#sv-phone):not(#sv-lens):not(#sv-fade):not(#sv-debrief-mount):not(#sv-captions):not(.sv-keep):not(script):not(style):not(link):not(canvas):not(.svd-root):not([data-svp-root]){display:none!important}
+html.sv body>*:not(#app):not(#sv-title):not(#sv-boot):not(#sv-hud):not(#sv-phone):not(#sv-lens):not(#sv-fade):not(#sv-debrief-mount):not(#sv-captions):not(.sv-keep):not(script):not(style):not(link):not(canvas):not(.svd-root):not([data-svp-root]){display:none!important}
 html.sv #ui,html.sv #toast{display:none!important}
 html.sv,html.sv body{background:#05080d}
 :root{--sv-ink:#04070c;--sv-glass:rgba(10,16,26,.58);--sv-line:rgba(190,215,240,.16);--sv-text:#eaf1f8;--sv-dim:#93a3b6;--sv-amber:#ffb454;--sv-teal:#4fd1c5;--sv-red:#ff5d6c;
@@ -70,3 +70,5 @@ html.sv,html.sv body{background:#05080d}
  #sv-title .lede{margin-bottom:14px;font-size:clamp(14px,1.3vw,16px);line-height:1.5}
  #sv-title header,#sv-title footer{padding-top:12px;padding-bottom:12px}
 }
+/* the engine's edition.css hides every body child except #loading while loading: keep our title visible */
+html body:has(#loading)>#sv-title#sv-title#sv-title,html body:has(#loading)>#sv-boot#sv-boot#sv-boot{visibility:visible!important}
